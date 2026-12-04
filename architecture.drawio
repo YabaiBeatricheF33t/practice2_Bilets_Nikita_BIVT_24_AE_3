@@ -1,0 +1,24 @@
+<mxfile host="app.diagrams.net"><diagram name="Streaming vs Batch" id="d1"><mxGraphModel dx="1200" dy="700" grid="1" gridSize="10" page="1" pageWidth="1400" pageHeight="800"><root>
+<mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="p" value="Producer&#xa;(Python, события заказов)" style="rounded=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="40" y="280" width="160" height="70" as="geometry"/></mxCell>
+<mxCell id="k" value="Kafka&#xa;topic: events" style="rounded=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="280" width="140" height="70" as="geometry"/></mxCell>
+<mxCell id="ss" value="Spark Structured Streaming&#xa;watermark 10 мин + dropDuplicates&#xa;окно 1 мин по event-time" style="rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1"><mxGeometry x="520" y="140" width="230" height="80" as="geometry"/></mxCell>
+<mxCell id="sa" value="stream_agg&#xa;(Parquet, speed view)" style="shape=cylinder3;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1"><mxGeometry x="860" y="130" width="130" height="100" as="geometry"/></mxCell>
+<mxCell id="raw" value="raw archive&#xa;(Parquet, все события)" style="shape=cylinder3;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1"><mxGeometry x="540" y="400" width="130" height="100" as="geometry"/></mxCell>
+<mxCell id="sb" value="Spark Batch&#xa;полная дедупликация по event_id&#xa;пересчёт окон" style="rounded=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1"><mxGeometry x="740" y="410" width="210" height="80" as="geometry"/></mxCell>
+<mxCell id="ba" value="batch_agg&#xa;(Parquet, точный результат)" style="shape=cylinder3;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1"><mxGeometry x="1040" y="400" width="140" height="100" as="geometry"/></mxCell>
+<mxCell id="cmp" value="Сверка: batch vs stream&#xa;(join по окну, diff)" style="rounded=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1"><mxGeometry x="1040" y="260" width="140" height="70" as="geometry"/></mxCell>
+<mxCell id="e1" value="JSON-события (at-least-once)" style="endArrow=classic;html=1;" edge="1" parent="1" source="p" target="k"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e2" value="readStream (subscribe)" style="endArrow=classic;html=1;" edge="1" parent="1" source="k" target="ss"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e3" value="закрытые окна (append)" style="endArrow=classic;html=1;" edge="1" parent="1" source="ss" target="sa"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e4" value="сырые события" style="endArrow=classic;html=1;" edge="1" parent="1" source="k" target="raw"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e5" value="read parquet" style="endArrow=classic;html=1;" edge="1" parent="1" source="raw" target="sb"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e6" value="write parquet" style="endArrow=classic;html=1;" edge="1" parent="1" source="sb" target="ba"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e7" value="speed-данные" style="endArrow=classic;html=1;" edge="1" parent="1" source="sa" target="cmp"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e8" value="batch-данные" style="endArrow=classic;html=1;" edge="1" parent="1" source="ba" target="cmp"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="l0" value="Легенда:" style="text;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="40" y="600" width="80" height="20" as="geometry"/></mxCell>
+<mxCell id="l1" value="Источник / транспорт" style="rounded=0;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="40" y="630" width="170" height="30" as="geometry"/></mxCell>
+<mxCell id="l2" value="Speed layer (stream)" style="rounded=0;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1"><mxGeometry x="230" y="630" width="170" height="30" as="geometry"/></mxCell>
+<mxCell id="l3" value="Batch layer" style="rounded=0;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1"><mxGeometry x="420" y="630" width="170" height="30" as="geometry"/></mxCell>
+<mxCell id="l4" value="Serving / сверка" style="rounded=0;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1"><mxGeometry x="610" y="630" width="170" height="30" as="geometry"/></mxCell>
+</root></mxGraphModel></diagram></mxfile>
